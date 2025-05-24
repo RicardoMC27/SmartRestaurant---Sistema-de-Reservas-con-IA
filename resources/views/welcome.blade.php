@@ -61,6 +61,18 @@
   </div>
 </section>
 
+@if($recommendation)
+<section class="py-16 bg-amber-50">
+  <div class="container mx-auto px-6 text-center">
+    <h2 class="text-2xl font-bold text-teal-600 mb-4">
+      Recomendado para ti
+    </h2>
+    <p class="text-xl">{{ $recommendation->name }} – €{{ $recommendation->price }}</p>
+  </div>
+</section>
+@endif
+
+
 <footer class="bg-white py-6 mt-12">
   <div class="container mx-auto text-center text-gray-700">
     © 2025 SmartRestaurant. Todos los derechos reservados.

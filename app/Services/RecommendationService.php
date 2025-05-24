@@ -1,20 +1,22 @@
 <?php
-
 namespace App\Services;
 
 use App\Models\Dish;
-use App\Models\User;
+use App\Models\Reservation;
+
 class RecommendationService
 {
-    public function forUser(User $user)
+    /** Devuelve un plato aleatorio que otros usuarios reservaron */
+    public function forUser($user)
     {
-        // 1 Perfil rápido: categoría más pedida
-        $cats = $user->reservations->flatMap(fn($r)=>$r->order?->orderItems?->map(fn($i)=>$i->dish->category)??[]);
-        if($cats->isEmpty()) return null;
-        $topCat = $cats->countBy()->sortDesc()->keys()->first();
+        $dishIds = Reservation::where('user_id','!=',$user->id)
+                     ->whereHas('order.orderItems')
+                     ->with('order.orderItems')
+                     ->get()
+                     ->pluck('order.orderItems.*.dish_id')
+                     ->flatten()
+                     ->unique();
 
-        // 2 Plato no consumido de esa categoría
-        $tried = $cats = $user->reservations->flatMap(fn($r)=>$r->order?->orderItems?->pluck('dish_id')??[]);
-        return Dish::where('category',$topCat)->whereNotIn('id',$tried)->inRandomOrder()->first();
+        return Dish::find($dishIds->random() ?? Dish::inRandomOrder()->first()->id);
     }
 }

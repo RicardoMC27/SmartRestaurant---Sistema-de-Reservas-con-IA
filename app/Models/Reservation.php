@@ -13,6 +13,8 @@ class Reservation extends Model
     public function table()
 {
     return $this->belongsTo(Table::class);
+
 }
+public function rating() { return $this->hasOne(Rating::class);  }
 
 }

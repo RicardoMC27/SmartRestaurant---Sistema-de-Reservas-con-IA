@@ -1,52 +1,87 @@
-<x-guest-layout>
-    <form method="POST" action="{{ route('register') }}">
-        @csrf
+{{-- resources/views/auth/register.blade.php --}}
+@extends('layouts.app')
+@section('content')
+<div class="min-h-screen flex items-center justify-center bg-gray-100">
+    <div class="bg-white p-8 rounded-lg shadow-lg w-full max-w-sm">
+        <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">
+            Crear cuenta
+        </h2>
 
-        <!-- Name -->
-        <div>
-            <x-input-label for="name" :value="__('Name')" />
-            <x-text-input id="name" class="block mt-1 w-full" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" />
-            <x-input-error :messages="$errors->get('name')" class="mt-2" />
-        </div>
+        {{-- Mensaje de éxito (p.e. “Verifica tu email…”) --}}
+        @if (session('status'))
+            <div class="mb-4 p-3 text-green-800 bg-green-100 rounded">
+                {{ session('status') }}
+            </div>
+        @endif
 
-        <!-- Email Address -->
-        <div class="mt-4">
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
+        <form method="POST" action="{{ route('register') }}" class="space-y-4">
+            @csrf
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
+            {{-- Nombre --}}
+            <div>
+                <label for="name" class="block text-gray-700">Nombre</label>
+                <input id="name" type="text" name="name" required autofocus
+                       value="{{ old('name') }}"
+                       class="mt-1 w-full border border-gray-300 rounded px-3 py-2
+                              focus:outline-none focus:ring focus:ring-teal-500
+                              focus:border-teal-500 transition" />
+                @error('name')
+                    <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+                @enderror
+            </div>
 
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="new-password" />
+            {{-- Email --}}
+            <div>
+                <label for="email" class="block text-gray-700">Email</label>
+                <input id="email" type="email" name="email" required
+                       value="{{ old('email') }}"
+                       class="mt-1 w-full border border-gray-300 rounded px-3 py-2
+                              focus:outline-none focus:ring focus:ring-teal-500
+                              focus:border-teal-500 transition" />
+                @error('email')
+                    <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+                @enderror
+            </div>
 
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
+            {{-- Contraseña --}}
+            <div>
+                <label for="password" class="block text-gray-700">Contraseña</label>
+                <input id="password" type="password" name="password" required
+                       class="mt-1 w-full border border-gray-300 rounded px-3 py-2
+                              focus:outline-none focus:ring focus:ring-teal-500
+                              focus:border-teal-500 transition" />
+                @error('password')
+                    <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+                @enderror
+            </div>
 
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
+            {{-- Confirmar contraseña --}}
+            <div>
+                <label for="password_confirmation" class="block text-gray-700">
+                    Confirmar contraseña
+                </label>
+                <input id="password_confirmation" type="password"
+                       name="password_confirmation" required
+                       class="mt-1 w-full border border-gray-300 rounded px-3 py-2
+                              focus:outline-none focus:ring focus:ring-teal-500
+                              focus:border-teal-500 transition" />
+            </div>
 
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                            type="password"
-                            name="password_confirmation" required autocomplete="new-password" />
+            {{-- Botón --}}
+            <button type="submit"
+                    class="w-full bg-teal-600 text-white py-2 rounded font-semibold
+                           hover:bg-teal-700 transition transform hover:scale-105">
+                Registrarme
+            </button>
+        </form>
 
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800" href="{{ route('login') }}">
-                {{ __('Already registered?') }}
+        {{-- Enlace a login --}}
+        <div class="mt-6 text-center text-sm text-gray-600">
+            ¿Ya tienes cuenta?
+            <a href="{{ route('login') }}" class="text-teal-600 hover:underline">
+                Inicia sesión
             </a>
-
-            <x-primary-button class="ms-4">
-                {{ __('Register') }}
-            </x-primary-button>
         </div>
-    </form>
-</x-guest-layout>
+    </div>
+</div>
+@endsection

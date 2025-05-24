@@ -3,39 +3,32 @@
 namespace App\Http\Controllers;
 
 use App\Models\Dish;
-use App\Models\Order;
-use App\Models\OrderItem;
 use App\Models\Reservation;
 use App\Models\Table;
+use App\Models\Rating;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Events\ReservationCreated;   //EVENTO
+use App\Notifications\ReservaConfirmadaNotification; // ⬅️  AÑADE ESTA LÍNEA
+
+
 
 class ReservationController extends Controller
 {
-    /**
-     * Formulario «Nueva reserva».
-     * Muestra el plano de mesas y (opcionalmente) los platos.
-     */
+    /* ---------- FORM NUEVA RESERVA ---------- */
     public function create(Request $request)
     {
-        // 1 · Listado completo de mesas activas
-        $tables = Table::where('is_active', true)->orderBy('id')->get();
+        // mesas activas
+        $tables  = Table::where('is_active', true)->orderBy('id')->get();
+        $dishes  = Dish::all();               // si quieres pedido anticipado
 
-        // ───── 1 · Mesas del plano ─────
-        // ⇒ Si mi tabla “tables” TIENE la columna is_active:
-        // $tables = Table::where('is_active', true)->orderBy('id')->get();
-        // ⇒ Si NO la tengo todavía :
-
-        $dishes = Dish::all();
-        // return view('reservations.create', compact('tables', 'platos'));
-
-        // 3 · Envía a la vista la fecha+hora (si ya las eligieron en un paso previo)
         $preDate = $request->input('date');
         $preTime = $request->input('time');
 
         return view('reservations.create', compact('tables', 'dishes', 'preDate', 'preTime'));
     }
 
+    /* ---------- AJAX mesas ocupadas ---------- */
     public function busy(Request $request)
     {
         $request->validate([
@@ -43,42 +36,35 @@ class ReservationController extends Controller
             'time' => 'required',
         ]);
 
-        $busyIds = Reservation::where('date', $request->date)
-            ->where('time', $request->time)
-            ->pluck('table_id');
-
-        return response()->json($busyIds);
+        return response()->json(
+            Reservation::where('date', $request->date)
+                ->where('time', $request->time)
+                ->pluck('table_id')
+        );
     }
 
-    /**
-     * Guarda la reserva y, si el usuario marcó platos,
-     * crea el pedido anticipado.
-     */
+    /* ---------- GUARDAR RESERVA ---------- */
     public function store(Request $request)
     {
         $data = $request->validate([
-            'table_id'   => ['required', 'exists:tables,id'],
-            'date'       => ['required', 'date', 'after_or_equal:today'],
+            'table_id'   => ['required','exists:tables,id'],
+            'date'       => ['required','date','after_or_equal:today'],
             'time'       => ['required'],
-            'num_people' => ['required', 'integer', 'min:1'],
-            'platos'     => ['array'],
-            'platos.*'   => ['exists:dishes,id'],
+            'num_people' => ['required','integer','min:1'],
+            'dishes'     => ['array'],
+            'dishes.*'   => ['exists:dishes,id'],
         ]);
 
+        // ¿mesa libre?
+        abort_if(
+            Reservation::where('table_id',$data['table_id'])
+                       ->where('date',$data['date'])
+                       ->where('time',$data['time'])
+                       ->exists(),
+            422,'Esa mesa ya está reservada'
+        );
 
-
-        // Comprueba que la mesa esté libre a esa hora
-        $busy = Reservation::where('table_id', $data['table_id'])
-            ->where('date', $data['date'])
-            ->where('time', $data['time'])
-            ->exists();
-
-        if ($busy) {
-            return back()->withErrors(['mesa' => 'Esa mesa ya está reservada.'])->withInput();
-        }
-
-        // ——— 1 · Crear la reserva ———
-        $reserva = Reservation::create([
+        $reservation = Reservation::create([
             'user_id'    => Auth::id(),
             'table_id'   => $data['table_id'],
             'date'       => $data['date'],
@@ -86,27 +72,47 @@ class ReservationController extends Controller
             'num_people' => $data['num_people'],
         ]);
 
-        // ───── 2 · Crear pedido anticipado (opcional) ─────
-        if ($request->filled('platos')) {
-            $order = $reserva->order()->create(['status' => 'pending']);
+        /* — Pedido anticipado opcional — */
+        if ($request->filled('dishes')) {
+            $order = $reservation->order()->create(['status'=>'pending']);
             $total = 0;
-
-            foreach ($request->platos as $platoId) {
-                $qty   = $request->input("cantidad_$platoId", 1);
-                $plato = Dish::find($platoId);
-
+            foreach ($request->dishes as $dishId) {
+                $qty  = $request->input("qty_$dishId",1);
+                $dish = Dish::find($dishId);
                 $order->orderItems()->create([
-                    'dish_id'  => $platoId,
-                    'quantity' => $qty,
+                    'dish_id'=>$dishId,'quantity'=>$qty
                 ]);
-
-                $total += $plato->price * $qty;
+                $total += $dish->price*$qty;
             }
-            $order->update(['total_price' => $total]);
+            $order->update(['total_price'=>$total]);
         }
+
+        /* — Notificación en tiempo real — */
+        event(new \App\Events\ReservationCreated($reservation));
+        Auth::user()->notify(new ReservaConfirmadaNotification($reservation));  // ⬅️ NUEVA
+
 
         return redirect()
             ->route('user.dashboard')
-            ->with('status', '¡Reserva registrada con éxito!');
+            ->with('status','¡Reserva registrada con éxito!');
+    }
+
+
+    /* ---------- VALORAR RESERVA ---------- */
+    public function rate(Request $request, Reservation $reservation)
+    {
+        abort_if($reservation->user_id !== Auth::id(), 403);
+
+        $data = $request->validate([
+            'rating'  => 'required|integer|min:1|max:5',
+            'comment' => 'nullable|string|max:255',
+        ]);
+
+        Rating::updateOrCreate(
+            ['reservation_id' => $reservation->id, 'user_id' => Auth::id()],
+            ['stars' => $data['rating'], 'comment' => $data['comment']]
+        );
+
+        return back()->with('status', '¡Gracias! Valoración guardada.');
     }
 }
