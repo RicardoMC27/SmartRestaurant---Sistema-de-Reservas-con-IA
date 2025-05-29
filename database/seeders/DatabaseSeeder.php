@@ -11,20 +11,30 @@ class DatabaseSeeder extends Seeder
     /**
      * Seed the application's database.
      */
-    public function run(): void
-    {
-        // User::factory(10)->create();
+public function run(): void
+{
+    // Mesas, platos, etc.
+    $this->call([
+        TableSeeder::class,
+        DishSeeder::class,
+    ]);
 
-        $this->call([
-            TableSeeder::class,
-            DishSeeder::class,   // si ya existía
-        ]);
-        User::firstOrCreate(
-            ['email' => 'test@example.com'],
-            [
-                'name' => 'Test User',
-                'password' => bcrypt('password'),
-            ]
-        );
-    }
+    /* ─────  Usuarios de arranque ─────*/
+
+    \App\Models\User::updateOrCreate(
+        ['email' => 'user@example.com'],
+        [
+            'name'     => 'Usuario Demo',
+            'password' => bcrypt('user123')
+        ]
+    );
+    \App\Models\User::updateOrCreate(
+        ['email' => 'ricardo@gmail.com'],
+        [
+            'name'     => 'Ricardo',
+            'password' => bcrypt('ricardo')
+        ]
+    );
+}
+
 }

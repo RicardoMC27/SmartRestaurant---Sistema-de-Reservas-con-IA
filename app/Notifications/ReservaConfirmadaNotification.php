@@ -13,7 +13,7 @@ class ReservaConfirmadaNotification extends Notification
     use Queueable;
 
     /** @var \App\Models\Reservation */
-    public Reservation $reservation;   // ⬅️ propiedad para usar en el e-mail
+    public Reservation $reservation;
 
     /* ---------- constructor ---------- */
     public function __construct(Reservation $reservation)
@@ -35,7 +35,7 @@ class ReservaConfirmadaNotification extends Notification
             ->greeting('¡Hola '.$notifiable->name.'!')
             ->line('Tu reserva Nº '.$this->reservation->id.' ha quedado registrada.')
             ->line('Fecha: '.$this->reservation->date.' — Hora: '.$this->reservation->time)
-            ->action('Ver mis reservas', url('/dashboard'))
+           ->action('Ver mis reservas', route('user.dashboard'))
             ->line('¡Gracias por confiar en nosotros!');
     }
 

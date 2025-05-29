@@ -1,12 +1,18 @@
-import './bootstrap';
+import "./bootstrap";
 
-import Alpine from 'alpinejs';
+import Alpine from "alpinejs";
 
 window.Alpine = Alpine;
 
 Alpine.start();
 
-Echo.channel('reservations')
-    .listen('ReservationCreated', (e) => {
-        alert(`✅ Reserva #${e.id} confirmada (${e.mesa} – ${e.fecha} ${e.hora})`);
+Echo.channel("reservations").listen("ReservationCreated", (e) => {
+    Swal.fire({
+        toast: true,
+        position: "top-end",
+        icon: "success",
+        title: `Reserva #${e.reservation.id} confirmada (${e.reservation.date} – ${e.reservation.time})`,
+        showConfirmButton: false,
+        timer: 3000,
     });
+});
