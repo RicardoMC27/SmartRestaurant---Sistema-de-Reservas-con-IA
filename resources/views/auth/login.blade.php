@@ -12,7 +12,7 @@
 
         <form method="POST" action="{{ route('login') }}" class="space-y-4">
             @csrf
-            <!-- Campo Email -->
+
             <div>
                 <label for="email" class="block text-gray-700">Email</label>
                 <input id="email" type="email" name="email" required autofocus
@@ -22,7 +22,7 @@
                     <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
                 @enderror
             </div>
-            <!-- Campo Contraseña -->
+            {{--}Campo Contraseña --}}
             <div>
                 <label for="password" class="block text-gray-700">Contraseña</label>
                 <input id="password" type="password" name="password" required
@@ -32,14 +32,13 @@
                     <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
                 @enderror
             </div>
-            <!-- Botón Login -->
+
             <button type="submit" class="w-full bg-teal-600 text-white py-2 rounded
                     font-semibold hover:bg-teal-700 transition transform hover:scale-105">
                 Entrar
             </button>
         </form>
 
-        <!-- Enlaces opcionales -->
         <div class="mt-6 text-center text-sm text-gray-600">
             ¿No tienes cuenta?
             <a href="{{ route('register') }}" class="text-teal-600 hover:underline">Regístrate</a>

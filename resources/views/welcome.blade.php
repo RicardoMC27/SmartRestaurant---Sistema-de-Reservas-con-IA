@@ -62,7 +62,7 @@
             </div>
         </div>
 
-       {{--Modal Alpine.js---}}
+        {{-- Modal Alpine.js- --}}
         <div x-show="showModal" style="background: rgba(0,0,0,0.6)"
             class="fixed inset-0 flex items-center justify-center z-50" x-transition>
             <div class="bg-white rounded-xl shadow-lg p-6 max-w-md w-full relative" @click.away="showModal = false"
@@ -75,27 +75,35 @@
                 <h2 class="text-2xl font-bold mb-2 text-teal-700" x-text="selectedDish.name"></h2>
                 <p class="text-gray-600 mb-3" x-text="selectedDish.description"></p>
                 <span class="block font-bold text-orange-500 text-lg mb-1">€<span x-text="selectedDish.price"></span></span>
-                {{--<div class="text-sm text-gray-400 mt-2">ID Plato: <span x-text="selectedDish.id"></span></div>--}}
+                {{-- <div class="text-sm text-gray-400 mt-2">ID Plato: <span x-text="selectedDish.id"></span></div> --}}
             </div>
         </div>
     </section>
 
 
-    @isset($recommendation)
-        <section class="py-10 bg-amber-50">
-            <div class="max-w-5xl mx-auto px-6 text-center">
-                <h2 class="text-2xl font-bold text-teal-600 mb-4">Recomendado para ti</h2>
-                <p class="text-xl flex items-center justify-center gap-2">
-                    {{ $recommendation->name }} – €{{ $recommendation->price }}
-                    @auth
-                        @if (auth()->user()->favorites->contains($recommendation->id))
-                            <span class="text-red-500 text-2xl">♥</span>
-                        @endif
-                    @endauth
+    @if (!empty($aiInfo))
+        <section class="py-12 bg-white">
+            <div class="max-w-5xl mx-auto px-6">
+                <h2 class="text-2xl font-bold text-teal-700 mb-4">
+                    Menú sugerido por IA
+                </h2>
+
+                <ul class="space-y-3 mb-6">
+                    @foreach ($aiInfo['recomendaciones'] as $rec)
+                        <li class="p-4 bg-amber-50 rounded shadow">
+                            <strong>{{ $rec['plato'] }}</strong> —
+                            {{ $rec['justificacion'] }}
+                        </li>
+                    @endforeach
+                </ul>
+
+                <p class="italic text-gray-600">
+                    {{ $aiInfo['textoMarketing'] }}
                 </p>
             </div>
         </section>
-    @endisset
+    @endif
+
 
     <footer class="bg-white py-6 mt-12">
         <div class="max-w-5xl mx-auto text-center text-gray-700 px-6">

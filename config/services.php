@@ -34,5 +34,9 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
-
+    'gemini' => [
+        'endpoint' => 'https://generativelanguage.googleapis.com/v1beta/models/',
+        'model'    => env('GEMINI_MODEL', 'gemini-1.5-flash'),
+        'key'      => env('GEMINI_API_KEY'),
+    ],
 ];

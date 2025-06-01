@@ -7,22 +7,16 @@ use Illuminate\Support\Collection;
 
 class RecommendationService
 {
-    /**
-     * Devuelve un plato recomendado teniendo en cuenta:
-     *  - Pedidos en la mesa seleccionada
-     *  - Preferencias vegetarianas
-     *  - Favoritos del usuario (más probabilidad)
-     */
     public function forUser(User $user, int $tableId): ?Dish
     {
-        // Paso 1: Obtener platos pedidos en esta mesa
-        $dishIds = Dish::recommendedForTable($tableId)->pluck('id'); // Collection de IDs
+        //Cojemos los platos pedidos en esta mesa
+        $dishIds = Dish::recommendedForTable($tableId)->pluck('id'); // id
 
         if ($dishIds->isEmpty()) {
-            return null;  // No hay datos, no recomendamos nada
+            return null;  //no hay no recomenda nada
         }
 
-        // Paso 2: Filtrar si es vegetariano
+        //filtrar si es vegetariano
         if ($user->vegetarian) {
             $dishIds = $dishIds->filter(function ($id) {
                 $dish = Dish::find($id);
@@ -34,8 +28,8 @@ class RecommendationService
             return null;  // Tras el filtro, no queda nada
         }
 
-        // Paso 3: Añadir platos favoritos del usuario (más probabilidades)
-        $favIds = $user->favorites()->pluck('dishes.id');  // lista de IDs marcados con ♥
+        //ñadimos platos favoritos del usuario (más probabilidades)
+        $favIds = $user->favorites()->pluck('dishes.id');  // lista de IDs marcados con corazon
         $pool   = $dishIds->merge($favIds)->shuffle();     // duplicamos favoritos y barajamos
 
         // Paso 4: Seleccionar el primero
