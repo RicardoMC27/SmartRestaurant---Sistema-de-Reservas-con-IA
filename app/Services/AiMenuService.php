@@ -11,10 +11,10 @@ class AiMenuService
 {
     public function suggestionsFor(User $user, Collection $dishes): array
     {
-        /* 1) Lista de candidatos */
-        $lista = $dishes->map(fn ($d) => "- {$d->name} (€{$d->price})")->implode("\n");
+        /*listo a los candidatos */
+        $lista = $dishes->map(fn($d) => "- {$d->name} (€{$d->price})")->implode("\n");
 
-        /* 2) Generar prompt – añadimos las preferencias libres */
+        /*genero el prompt – y metemos tambien las prefencias */
         $prefText = $user->preferences
             ? $user->preferences
             : 'Ninguna';
@@ -38,20 +38,20 @@ Platos candidatos:
 $lista
 PROMPT;
 
-        /* 3) Llamar a Gemini */
+        /*llamamos Gemini */
         $raw = app(GeminiService::class)->chat($prompt);
 
-        /* 4) Limpiar fences Markdown */
+        /*limpio Markdown */
         $raw = trim($raw);
         $raw = preg_replace('/^```json|```$/i', '', $raw);
         $raw = trim($raw, " \n\r\t`");
 
-        /* 5) Decodificar a array seguro */
+        /*convierto en un array seguro */
         try {
             return json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
         } catch (\JsonException $e) {
-            Log::warning('[AiMenuService] JSON inválido: '.$e->getMessage(), ['raw' => $raw]);
-            return [];   // evita error 500 en la vista
+            Log::warning('[AiMenuService] JSON inválido: ' . $e->getMessage(), ['raw' => $raw]);
+            return [];
         }
     }
 }

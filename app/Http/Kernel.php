@@ -36,7 +36,7 @@ class Kernel extends HttpKernel
 
     /** ③ Alias individuales */
     protected $routeMiddleware = [
-        // Autenticación y sesión
+        // Autenticación y sesion
         'auth'       => \App\Http\Middleware\Authenticate::class,
         'auth.basic' => \Illuminate\Auth\Middleware\AuthenticateWithBasicAuth::class,
         'guest'      => \App\Http\Middleware\RedirectIfAuthenticated::class,

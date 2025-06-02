@@ -7,16 +7,9 @@ use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvi
 
 class RouteServiceProvider extends ServiceProvider
 {
-    /**
-     * La ruta a la que serán redirigidos los usuarios autenticados.
-     *
-     * @var string
-     */
+
     public const HOME = '/mi-cuenta';
 
-    /**
-     * Define tus rutas aquí.
-     */
     public function boot(): void
     {
         $this->routes(function () {

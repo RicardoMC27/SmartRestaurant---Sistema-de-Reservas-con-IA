@@ -12,7 +12,6 @@ class DishSeeder extends Seeder
      */
     public function run()
     {
-        // ... dentro de DishSeeder.php -> run():
 \App\Models\Dish::insert([
     [
         'name' => 'Spaghetti Carbonara',

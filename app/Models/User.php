@@ -19,8 +19,8 @@ class User extends Authenticatable
     public function reservations() { return $this->hasMany(Reservation::class); }
     public function favorites()
 {
-    // belongsToMany porque un usuario puede tener muchos platos,
-    // y un plato puede tener muchos fans (usuarios)
+    // belongsToMany Relación muchos a muchos con platos favoritos
+
     return $this->belongsToMany(Dish::class, 'favorites')
                 ->withTimestamps();
 }

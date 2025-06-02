@@ -4,23 +4,38 @@ namespace App\Http\Controllers;
 
 use App\Models\Reservation;
 use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon;
+use Illuminate\Http\Request; // Pon esto arriba, si no está
+
 
 class UserController extends Controller
 {
     /**Panel Mi cuenta  lista de reservas del usuario*/
-    public function dashboard()
+    public function dashboard(Request $request)
     {
-        $reservations = Reservation::with([
-            'table',                     //mesa
-            'rating',                    // valoración (si existe)
-            'order.orderItems.dish',     // platos del pedid
-        ])
-            ->where('user_id', Auth::id())   //solo los que hayan iniciado sesion
-            ->orderByDesc('date')
-            ->orderByDesc('time')
-            ->paginate(5);                  //paginacion
+        // Actualiza estados como ya tienes
+    \App\Models\Reservation::updateStatusesForUser(Auth::id());
 
-        // La vista recibirá $reservations: es un LengthAwarePaginator
-        return view('user.dashboard', compact('reservations'));
+    // recoge el filtro enviado por GET, por defecto "all"
+    $estado = $request->input('estado', 'all');
+
+    // Construye la consulta
+    $query = \App\Models\Reservation::with([
+        'table',
+        'rating',
+        'order.orderItems.dish',
+    ])
+    ->where('user_id', Auth::id())
+    ->orderByDesc('date')
+    ->orderByDesc('time');
+
+    //aplica el filtro si no es "all"
+    if ($estado !== 'all') {
+        $query->where('status', $estado);
+    }
+
+    $reservations = $query->paginate(5);
+
+    return view('user.dashboard', compact('reservations', 'estado'));
     }
 }

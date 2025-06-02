@@ -15,7 +15,7 @@ class Dish extends Model
     /** @var string[] */
     protected $fillable = ['name', 'description', 'category', 'price', 'image'];
 
-    /* ───────────── Relaciones ───────────── */
+    /*Relaciones */
 
     /** Relación con OrderItem */
     public function orderItems(): HasMany
@@ -35,7 +35,7 @@ class Dish extends Model
         return $this->belongsToMany(User::class, 'favorites')->withTimestamps();
     }
 
-    /* ───────────── Recomendación ───────────── */
+    /* Recomendación */
 
     /**
      * Devuelve hasta 4 platos más pedidos en una mesa concreta.

@@ -44,7 +44,6 @@
                 </button>
             </form>
 
-            {{-- Toast flotante de confirmación, solo si hay mensaje de status --}}
             @if (session('status'))
                 <div
                     x-data="{ show: true }"

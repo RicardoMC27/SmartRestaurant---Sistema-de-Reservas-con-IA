@@ -2,7 +2,7 @@
 
 namespace App\Notifications;
 
-use App\Models\Reservation;          
+use App\Models\Reservation;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -15,19 +15,19 @@ class ReservaConfirmadaNotification extends Notification
     /** @var \App\Models\Reservation */
     public Reservation $reservation;
 
-    /* ---------- constructor ---------- */
+    /*  constructor  */
     public function __construct(Reservation $reservation)
     {
         $this->reservation = $reservation;
     }
 
-    /* ---------- canales ---------- */
+    /*  canales  */
     public function via($notifiable): array
     {
-        return ['mail'];               // añade 'database' si también quieres guardarla
+        return ['mail'];
     }
 
-    /* ---------- contenido del e-mail ---------- */
+    /*  contenido del e-mail  */
     public function toMail($notifiable): MailMessage
     {
         return (new MailMessage)
@@ -39,7 +39,7 @@ class ReservaConfirmadaNotification extends Notification
             ->line('¡Gracias por confiar en nosotros!');
     }
 
-    /* ---------- (opcional) representación en BD ---------- */
+    /* representación en BD  */
     /***
 
     public function toArray($notifiable): array

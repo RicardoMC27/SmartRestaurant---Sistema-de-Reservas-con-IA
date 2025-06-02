@@ -1,4 +1,3 @@
-{{-- resources/views/user/dashboard.blade.php --}}
 @extends('layouts.app')
 @push('styles')
     <style>
@@ -43,6 +42,17 @@
         </div>
 
         <h1 class="text-2xl font-bold text-gray-800 mb-4">Mis Reservas</h1>
+        <form method="GET" class="mb-6 flex items-center gap-4">
+            <label for="estado" class="font-semibold text-gray-700">Filtrar por estado:</label>
+            <select name="estado" id="estado" class="rounded border-gray-300 py-1 px-2 text-sm"
+                onchange="this.form.submit()">
+                <option value="all" {{ $estado == 'all' ? 'selected' : '' }}>Todas</option>
+                <option value="active" {{ $estado == 'active' ? 'selected' : '' }}>Próximas</option>
+                <option value="finalized" {{ $estado == 'finalized' ? 'selected' : '' }}>Finalizadas</option>
+                <option value="cancelled" {{ $estado == 'cancelled' ? 'selected' : '' }}>Canceladas</option>
+                <option value="pending" {{ $estado == 'pending' ? 'selected' : '' }}>Pendientes</option>
+            </select>
+        </form>
 
         @if (session('status'))
             <div class="mb-4 p-4 text-green-800 bg-green-100 rounded">
@@ -63,27 +73,39 @@
                         <p class="text-gray-600"><strong>Hora:</strong> {{ $reservation->time }}</p>
                         <p class="text-gray-600"><strong>Personas:</strong> {{ $reservation->num_people }}</p>
                         <p class="text-gray-600"><strong>Mesa:</strong> {{ $reservation->table->name ?? '-' }}</p>
+                        <div class="flex items-center gap-2 mt-2">
+                            @if ($reservation->status === 'finalized')
+                                <span
+                                    class="px-2 py-1 text-xs rounded bg-green-100 text-green-700 font-semibold">Finalizada</span>
+                            @elseif($reservation->status === 'active')
+                                <span
+                                    class="px-2 py-1 text-xs rounded bg-blue-100 text-blue-700 font-semibold">Próxima</span>
+                            @elseif($reservation->status === 'cancelled')
+                                <span
+                                    class="px-2 py-1 text-xs rounded bg-red-100 text-red-700 font-semibold">Cancelada</span>
+                            @else
+                                <span
+                                    class="px-2 py-1 text-xs rounded bg-gray-100 text-gray-700 font-semibold">Pendiente</span>
+                            @endif
+                        </div>
 
                         @if ($reservation->rating)
-                            {{-- Si ya tiene valoración, mostrarla --}}
+                            {{--si ya tiene valoración, mostrarla --}}
                             <div class="mt-2 text-yellow-500">
                                 ⭐ Valoración: <strong>{{ $reservation->rating->stars }} / 5</strong>
                                 <br>
                                 "{{ $reservation->rating->comment }}"
                             </div>
                         @else
-                            {{--  Formulario de valoración si no está valorada aún --}}
                             <div class="mt-3">
                                 <button
                                     onclick="document.getElementById('rateForm{{ $reservation->id }}').classList.toggle('hidden')"
                                     class="bg-teal-600 text-white px-3 py-1 rounded hover:bg-teal-700 transition text-sm">
                                     Valorar reserva
                                 </button>
-                                {{-- Formulario oculto por defecto --}}
                                 <div id="rateForm{{ $reservation->id }}" class="mt-2 p-3 bg-gray-50 rounded hidden">
                                     <form action="{{ route('reservations.rate', $reservation->id) }}" method="POST">
                                         @csrf
-                                        <!-- Selector de estrellas -->
                                         <div class="rating flex flex-row-reverse justify-end gap-1 text-xl">
                                             <input id="star5-{{ $reservation->id }}" type="radio" name="rating"
                                                 value="5" class="hidden" required>
@@ -113,7 +135,6 @@
                         @endif
 
 
-                        {{-- Formulario oculto para cancelar --}}
                         <form id="cancel-form-{{ $reservation->id }}"
                             action="{{ route('reservations.destroy', $reservation->id) }}" method="POST"
                             style="display:none;">
@@ -121,7 +142,6 @@
                             @method('DELETE')
                         </form>
 
-                        {{-- Botón de cancelar --}}
                         <button type="button"
                             class="mt-3 bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700 transition text-sm"
                             onclick="confirmCancel({{ $reservation->id }})">
@@ -132,7 +152,7 @@
                 @endforeach
             </div>
             <div class="mt-6">
-                {{ $reservations->links() }} {{-- enlaces de página --}}
+                {{ $reservations->appends(['estado' => $estado])->links() }}
             </div>
         @endif
     </div>

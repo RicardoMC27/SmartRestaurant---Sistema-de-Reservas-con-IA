@@ -19,7 +19,7 @@ public function run(): void
         DishSeeder::class,
     ]);
 
-    /* ─────  Usuarios de arranque ─────*/
+    /*   Usuarios de arranque */
 
     \App\Models\User::updateOrCreate(
         ['email' => 'user@example.com'],

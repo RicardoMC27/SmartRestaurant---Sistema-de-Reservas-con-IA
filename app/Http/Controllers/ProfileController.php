@@ -15,7 +15,7 @@ class ProfileController extends Controller
 
     public function updatePreferences(Request $request)
     {
-        // VALIDAMOS
+        //validamos
         $data = $request->validate([
             'preferences' => 'nullable|string|max:1000',
         ]);

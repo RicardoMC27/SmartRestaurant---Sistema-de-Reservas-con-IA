@@ -16,7 +16,7 @@ use Carbon\Carbon;
 
 class ReservationController extends Controller
 {
-    /* ---------- FORM NUEVA RESERVA ---------- */
+    /*  FORM NUEVA RESERVA  */
     public function create(Request $request)
     {
         $tables  = Table::where('is_active', true)->orderBy('id')->get();

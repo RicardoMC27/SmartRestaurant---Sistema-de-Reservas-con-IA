@@ -23,12 +23,12 @@ class HomeController extends Controller
             $lastRes = \App\Models\Reservation::where('user_id', Auth::id())
                 ->orderByDesc('date')->orderByDesc('time')->first();
 
-            // Llamamos si la última reserva existey es valido
+            // llamamos si la última reserva existey es valido
             if ($lastRes && $lastRes->table_id) {
                 $recommendation = app(\App\Services\RecommendationService::class)
                     ->forUser(Auth::user(), $lastRes->table_id);
             }
-            // Si no hay reserva o no hay mesa, cojo un plato aleatorio
+            //si no hay reserva o no hay mesa, cojo un plato aleatorio
             if (! $recommendation) {
                 $recommendation = \App\Models\Dish::inRandomOrder()->first();
             }
