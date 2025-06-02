@@ -21,7 +21,6 @@
 
 @section('content')
     <div class="container mx-auto px-4 py-6">
-        <!-- Info del Cliente -->
         <div
             class="bg-white rounded-xl shadow-md p-6 mb-8 flex flex-col md:flex-row items-center gap-6 border border-gray-100">
             <div class="flex-shrink-0">

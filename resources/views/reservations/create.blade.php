@@ -7,10 +7,15 @@
             </svg>
             Reservar mesa
         </h1>
+        @if ($errors->any())
+            <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-4 rounded">
+                {{ $errors->first() }}
+            </div>
+        @endif
 
         {{-- FORMULARIO PRINCIPAL --}}
         <form x-data="reserva()" x-init="init()" method="POST" action="{{ route('reservations.store') }}"
-              class="bg-white shadow-xl rounded-2xl p-6 space-y-7 border border-gray-100">
+            class="bg-white shadow-xl rounded-2xl p-6 space-y-7 border border-gray-100">
             @csrf
             {{-- 🔒 Campo oculto para la mesa seleccionada (¡dentro del form!) --}}
             <input type="hidden" name="table_id" x-model="selectedTable">
@@ -28,9 +33,9 @@
                         Fecha
                     </label>
                     <input id="date" type="date" name="date" x-model="date"
-                           value="{{ old('date', request('date', $preDate)) }}"
-                           class="w-full border border-teal-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400 focus:border-teal-500 transition"
-                           required>
+                        value="{{ old('date', request('date', $preDate)) }}"
+                        class="w-full border border-teal-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400 focus:border-teal-500 transition"
+                        required>
                     @error('date')
                         <p class="text-red-600 text-xs mt-1">{{ $message }}</p>
                     @enderror
@@ -45,9 +50,9 @@
                         Hora
                     </label>
                     <input id="time" type="time" name="time" x-model="time"
-                           value="{{ old('time', request('time', $preTime)) }}"
-                           class="w-full border border-teal-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400 focus:border-teal-500 transition"
-                           required>
+                        value="{{ old('time', request('time', $preTime)) }}"
+                        class="w-full border border-teal-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400 focus:border-teal-500 transition"
+                        required>
                     @error('time')
                         <p class="text-red-600 text-xs mt-1">{{ $message }}</p>
                     @enderror
@@ -63,9 +68,9 @@
                         Personas
                     </label>
                     <input id="num_people" type="number" name="num_people" x-model="num_people" min="1"
-                           value="{{ old('num_people', request('num_people', $nump, 2)) }}"
-                           class="w-full border border-teal-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400 focus:border-teal-500 transition appearance-none"
-                           required>
+                        value="{{ old('num_people', request('num_people', $nump, 2)) }}"
+                        class="w-full border border-teal-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-400 focus:border-teal-500 transition appearance-none"
+                        required>
                     @error('num_people')
                         <p class="text-red-600 text-xs mt-1">{{ $message }}</p>
                     @enderror
@@ -79,7 +84,8 @@
                         <span class="inline-block w-5 h-5 rounded-full bg-teal-400 mr-1 border shadow-sm"></span> Disponible
                     </span>
                     <span class="flex items-center gap-1">
-                        <span class="inline-block w-5 h-5 rounded-full bg-teal-600 mr-1 border shadow-sm"></span> Seleccionada
+                        <span class="inline-block w-5 h-5 rounded-full bg-teal-600 mr-1 border shadow-sm"></span>
+                        Seleccionada
                     </span>
                     <span class="flex items-center gap-1">
                         <span class="inline-block w-5 h-5 rounded-full bg-red-500 mr-1 border shadow-sm"></span> Ocupada
@@ -87,7 +93,7 @@
                 </div>
                 <div class="w-full overflow-x-auto">
                     <div class="relative bg-gray-100/80 bg-[url('/images/floorplan.png')] bg-cover bg-no-repeat rounded-2xl mx-auto shadow-inner"
-                         style="width:900px; height:700px; min-width:600px; min-height:320px;">
+                        style="width:900px; height:700px; min-width:600px; min-height:320px;">
                         <div class="w-[900px] h-[700px] relative">
                             @php
                                 $positions = [
@@ -102,10 +108,11 @@
                                 @php $pos = $positions[$table->id] ?? ['top'=>'0','left'=>'0']; @endphp
                                 <div class="absolute w-14 h-14 rounded-full flex items-center justify-center text-white cursor-pointer
                                     transition-all duration-150 transform hover:scale-110 hover:ring-2 hover:ring-teal-500 ring-offset-2 shadow-md border-2 border-white z-10 text-base font-bold"
-                                     style="top: {{ $pos['top'] }}; left: {{ $pos['left'] }};"
-                                     x-bind:class="ocupada({{ $table->id }}) ? 'bg-red-500' : (selectedTable === {{ $table->id }} ? 'bg-teal-600' : 'bg-teal-400')"
-                                     :title="ocupada({{ $table->id }}) ? 'Ocupada' : 'Seleccionar mesa'"
-                                     @click="if (!ocupada({{ $table->id }})) selectedTable = {{ $table->id }}">
+                                    style="top: {{ $pos['top'] }}; left: {{ $pos['left'] }};"
+                                    x-bind:class="ocupada({{ $table->id }}) ? 'bg-red-500' : (selectedTable ===
+                                        {{ $table->id }} ? 'bg-teal-600' : 'bg-teal-400')"
+                                    :title="ocupada({{ $table->id }}) ? 'Ocupada' : 'Seleccionar mesa'"
+                                    @click="if (!ocupada({{ $table->id }})) selectedTable = {{ $table->id }}">
                                     <span class="drop-shadow">{{ $table->name }}</span>
                                 </div>
                             @endforeach
@@ -116,9 +123,10 @@
 
             {{-- Recomendación por mesa --}}
             <div x-show="selectedTable" x-transition.opacity
-                 class="mb-6 p-3 bg-teal-50 border-l-4 border-teal-400 rounded-lg text-base text-teal-800 shadow-sm flex items-center gap-2">
+                class="mb-6 p-3 bg-teal-50 border-l-4 border-teal-400 rounded-lg text-base text-teal-800 shadow-sm flex items-center gap-2">
                 <svg class="w-5 h-5 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6M12 9v6m7-7v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2h7.5" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12h6M12 9v6m7-7v14a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2h7.5" />
                 </svg>
                 <template x-if="recs[selectedTable] && recs[selectedTable].length">
                     <span>
@@ -144,26 +152,27 @@
                 </p>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     @foreach ($dishes as $d)
-                        <div class="flex items-center mb-2 bg-white rounded-xl shadow px-3 py-2 hover:shadow-lg transition-all border border-gray-100">
+                        <div
+                            class="flex items-center mb-2 bg-white rounded-xl shadow px-3 py-2 hover:shadow-lg transition-all border border-gray-100">
                             <img src="{{ asset('images/' . $d->image) }}" alt="{{ $d->name }}"
-                                 class="w-16 h-16 object-cover rounded-full mr-3 border border-gray-200 shadow-sm" />
+                                class="w-16 h-16 object-cover rounded-full mr-3 border border-gray-200 shadow-sm" />
                             {{-- checkbox para incluir en pedido anticipado --}}
                             <input type="checkbox" name="dishes[]" value="{{ $d->id }}" x-model="picked"
-                                   class="mr-2 form-checkbox text-teal-600 focus:ring-teal-500 transition">
+                                class="mr-2 form-checkbox text-teal-600 focus:ring-teal-500 transition">
                             <span class="mr-auto font-medium text-gray-800">{{ $d->name }}</span>
                             <span class="text-sm text-gray-500 ml-2">€{{ number_format($d->price, 2) }}</span>
                             @auth
                                 {{-- ❤️ Favorito AJAX (sin formulario anidado) --}}
                                 <button type="button" @click="toggleFav({{ $d->id }})"
-                                        class="text-2xl ml-2 focus:outline-none transition"
-                                        :class="isFav({{ $d->id }}) ? 'text-red-500' : 'text-gray-400 hover:text-red-500'"
-                                        :title="isFav({{ $d->id }}) ? 'Quitar de favoritos' : 'Añadir a favoritos'">
+                                    class="text-2xl ml-2 focus:outline-none transition"
+                                    :class="isFav({{ $d->id }}) ? 'text-red-500' : 'text-gray-400 hover:text-red-500'"
+                                    :title="isFav({{ $d->id }}) ? 'Quitar de favoritos' : 'Añadir a favoritos'">
                                     ♥
                                 </button>
                             @endauth
                             <input type="number" min="1" value="1" name="qty_{{ $d->id }}"
-                                   x-show="picked.includes({{ $d->id }})"
-                                   class="w-16 border border-gray-300 rounded px-1 ml-2 transition" title="Cantidad">
+                                x-show="picked.includes({{ $d->id }})"
+                                class="w-16 border border-gray-300 rounded px-1 ml-2 transition" title="Cantidad">
                         </div>
                     @endforeach
                 </div>
@@ -175,8 +184,9 @@
 
             {{-- Botón confirmar --}}
             <button type="submit" :disabled="!selectedTable"
-                    class="w-full bg-gradient-to-r from-orange-400 to-teal-500 text-white font-semibold py-3 rounded-xl shadow hover:from-orange-500 hover:to-teal-600 transition-all duration-300 transform hover:scale-105 disabled:opacity-40">
-                <svg class="w-6 h-6 inline mr-2 align-text-bottom" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                class="w-full bg-gradient-to-r from-orange-400 to-teal-500 text-white font-semibold py-3 rounded-xl shadow hover:from-orange-500 hover:to-teal-600 transition-all duration-300 transform hover:scale-105 disabled:opacity-40">
+                <svg class="w-6 h-6 inline mr-2 align-text-bottom" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
                     <path d="M5 13l4 4L19 7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
                 Confirmar
@@ -225,10 +235,14 @@
                 },
                 fetchBusy() {
                     if (this.date && this.time && this.num_people) {
-                        fetch(`{{ route('reservations.busy') }}?date=${this.date}&time=${this.time}&num_people=${this.num_people}`)
+                        fetch(
+                                `{{ route('reservations.busy') }}?date=${this.date}&time=${this.time}&num_people=${this.num_people}`
+                                )
                             .then(r => r.json())
                             .then(data => {
                                 this.busy = data;
+                                                console.log('Mesas ocupadas para', this.date, this.time, ':', this.busy);
+
                                 if (this.selectedTable && this.busy.includes(this.selectedTable))
                                     this.selectedTable = null;
                             });
@@ -236,7 +250,6 @@
                 },
                 init() {
                     if (this.selectedTable) this.selectedTable = Number(this.selectedTable);
-
                     this.$watch('date', () => this.fetchBusy());
                     this.$watch('time', () => this.fetchBusy());
                     this.$watch('num_people', () => this.fetchBusy());
@@ -244,5 +257,10 @@
                 }
             }
         }
+
+
+
     </script>
+
+
 @endsection

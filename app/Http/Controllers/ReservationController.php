@@ -35,11 +35,10 @@ class ReservationController extends Controller
                 : '';
         }
 
-        return view('reservations.create', compact('tables', 'dishes', 'preDate', 'preTime', 'nump','recommendations','selectedTable'));
+        return view('reservations.create', compact('tables', 'dishes', 'preDate', 'preTime', 'nump', 'recommendations', 'selectedTable'));
     }
 
 
-    /* ---------- AJAX mesas ocupadas ---------- */
     public function busy(Request $request)
     {
         $request->validate([
@@ -50,14 +49,17 @@ class ReservationController extends Controller
         $start = Carbon::parse($request->time);
         $end = $start->copy()->addHour();
 
-        // Devuelve las mesas que tienen reserva en ese rango, pare evitar reservas a la misma hora
-        return response()->json(
-            Reservation::where('date', $request->date)
-                ->whereTime('time', '>=', $start->format('H:i:s'))
-                ->whereTime('time', '<', $end->format('H:i:s'))
-                ->pluck('table_id')
-        );
+        // Mesas ocupadas que SOLAPAN con el nuevo rango
+        $ocupadas = Reservation::where('date', $request->date)
+            ->whereRaw('time < ?', [$end->format('H:i:s')])
+            ->whereRaw('ADDTIME(time, "01:00:00") > ?', [$start->format('H:i:s')])
+            ->pluck('table_id')
+            ->unique()
+            ->values();
+        return response()->json($ocupadas);
     }
+
+
 
     /* ---------- GUARDAR RESERVA ---------- */
     public function store(Request $request)
@@ -75,15 +77,18 @@ class ReservationController extends Controller
         $horaFin = $horaInicio->copy()->addHour();
 
 
-        abort_if(
-            Reservation::where('table_id', $data['table_id'])
-                ->where('date', $data['date'])
-                ->whereTime('time', '>=', $horaInicio->format('H:i:s'))
-                ->whereTime('time', '<', $horaFin->format('H:i:s'))
-                ->exists(),
-            422,
-            'Esa mesa ya está reservada en ese rango horario'
-        );
+        $solapada = Reservation::where('table_id', $data['table_id'])
+            ->where('date', $data['date'])
+            ->whereRaw('time < ?', [$horaFin->format('H:i:s')])
+            ->whereRaw('ADDTIME(time, "01:00:00") > ?', [$horaInicio->format('H:i:s')])
+            ->exists();
+
+        if ($solapada) {
+            return back()
+                ->withErrors(['table_id' => 'Esa mesa ya está reservada en ese rango horario'])
+                ->withInput();
+        }
+
 
         $reservation = Reservation::create([
             'user_id'    => Auth::id(),
@@ -111,7 +116,7 @@ class ReservationController extends Controller
 
         /* — Notificación en tiempo real — */
         event(new \App\Events\ReservationCreated($reservation));
-        Auth::user()->notify(new ReservaConfirmadaNotification($reservation));  // ⬅️ NUEVA
+        Auth::user()->notify(new ReservaConfirmadaNotification($reservation));
 
 
         return redirect()
