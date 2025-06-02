@@ -12,17 +12,14 @@ use Illuminate\Support\Facades\Auth;
 
 class ProfileController extends Controller
 {
-    /**
-     * Display the user's profile form.
-     */
 
     public function updatePreferences(Request $request)
     {
-        // Validación simple: preferences es opcional, vegetarian puede venir o no.
+        // VALIDAMOS
         $data = $request->validate([
             'preferences' => 'nullable|string|max:1000',
         ]);
-        // Guardar el checkbox SIEMPRE, aunque no venga en la request.
+        //GUARDAMOS aunque no venga
         $data['vegetarian'] = $request->has('vegetarian');
 
         $user = Auth::user();
@@ -49,9 +46,6 @@ class ProfileController extends Controller
     }
 
 
-    /**
-     * Update the user's profile information.
-     */
     public function update(ProfileUpdateRequest $request)
     {
         $user = Auth::user();
@@ -68,9 +62,6 @@ class ProfileController extends Controller
             ->with('status', 'profile-updated');
     }
 
-    /**
-     * Delete the user's account.
-     */
     public function destroy(Request $request)
     {
         $request->validateWithBag('userDeletion', [

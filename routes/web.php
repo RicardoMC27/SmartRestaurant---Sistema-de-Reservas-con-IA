@@ -12,25 +12,25 @@ use App\Http\Controllers\DishController;
 
 use App\Models\Dish;
 
-/* ─────────────  Públicas  ───────────── */
+/*Públicas*/
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
-/* ─────────────  Auth (Breeze) ───────── */
+/* Auth (Breeze)  */
 require __DIR__ . '/auth.php';
 
-/* ─────────────  Privadas (usuario) ───────────── */
+/* Privadas (usuario)*/
 Route::middleware('auth')->group(function () {
 
-    /* —— Alias viejo “/dashboard” —— */
+    /*  Alias viejo “/dashboard”  */
     Route::get('/dashboard', fn() => redirect()->route('user.dashboard'))
         ->name('dashboard');
 
-    /* —— Panel usuario —— */
+    /*  Panel usuario */
     Route::get('/mi-cuenta', [UserController::class, 'dashboard'])
         ->name('user.dashboard');
 
-    /* —— Reservas —— */
+    /*  Reservas  */
     Route::get('/reservas/crear', [ReservationController::class, 'create'])
         ->name('reservations.create');
     Route::post('/reservas',       [ReservationController::class, 'store'])
@@ -44,7 +44,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/reservas/{reservation}', [ReservationController::class, 'destroy'])
         ->name('reservations.destroy');
 
-    /* —— Preferencias perfil —— */
+    /*  Preferencias perfil  */
     Route::get(
         '/profile/preferences',
         [ProfileController::class, 'editPreferences']
@@ -54,7 +54,7 @@ Route::middleware('auth')->group(function () {
         [ProfileController::class, 'updatePreferences']
     )->name('profile.preferences.update');
 
-    /* —— Favoritos —— */
+    /* Favoritos  */
     Route::post('/favoritos/{dish}', function (App\Models\Dish $dish, \Illuminate\Http\Request $request) {
         $user = Auth::user();
         $user->favorites()->toggle($dish->id);
@@ -70,7 +70,7 @@ Route::middleware('auth')->group(function () {
 Route::get('/platos/{dish}', [DishController::class, 'show'])->name('dishes.show');
 
 
-/* ─────────────  Panel ADMIN  ───────────── */
+/* Panel ADMIN */
 /***
 Route::middleware(['auth','admin'])
       ->prefix('admin')

@@ -49,7 +49,7 @@ class ReservationController extends Controller
         $start = Carbon::parse($request->time);
         $end = $start->copy()->addHour();
 
-        // Mesas ocupadas que SOLAPAN con el nuevo rango
+        //mesas ocupada si cumple con el rango
         $ocupadas = Reservation::where('date', $request->date)
             ->whereRaw('time < ?', [$end->format('H:i:s')])
             ->whereRaw('ADDTIME(time, "01:00:00") > ?', [$start->format('H:i:s')])
@@ -61,7 +61,7 @@ class ReservationController extends Controller
 
 
 
-    /* ---------- GUARDAR RESERVA ---------- */
+    /* guardamos reserva*/
     public function store(Request $request)
     {
         $data = $request->validate([
@@ -98,11 +98,12 @@ class ReservationController extends Controller
             'num_people' => $data['num_people'],
         ]);
 
-        /* — Pedido anticipado opcional — */
+        /* — Pedido anticip — */
         if ($request->filled('dishes')) {
             $order = $reservation->order()->create(['status' => 'pending']);
             $total = 0;
             foreach ($request->dishes as $dishId) {
+
                 $qty  = $request->input("qty_$dishId", 1);
                 $dish = Dish::find($dishId);
                 $order->orderItems()->create([
@@ -114,7 +115,7 @@ class ReservationController extends Controller
             $order->update(['total_price' => $total]);
         }
 
-        /* — Notificación en tiempo real — */
+        /*-notificacion email — */
         event(new \App\Events\ReservationCreated($reservation));
         Auth::user()->notify(new ReservaConfirmadaNotification($reservation));
 
@@ -125,7 +126,7 @@ class ReservationController extends Controller
     }
 
 
-    /* ---------- VALORAR RESERVA ---------- */
+    /*caloramos */
     public function rate(Request $request, Reservation $reservation)
     {
         abort_if($reservation->user_id !== Auth::id(), 403);
@@ -145,7 +146,7 @@ class ReservationController extends Controller
 
     public function destroy(Reservation $reservation)
     {
-        // PARA VERIFICAR Auth::id() == $reservation->user_id ASI AUTORIZAMOS
+        //Auth::id() == $reservation->user_id ASI AUTORIZAMOS
         $reservation->delete();
         return redirect()->route('user.dashboard')
             ->with('status', 'Reserva cancelada exitosamente.');

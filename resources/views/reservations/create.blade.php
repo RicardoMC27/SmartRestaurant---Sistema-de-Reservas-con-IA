@@ -17,10 +17,10 @@
         <form x-data="reserva()" x-init="init()" method="POST" action="{{ route('reservations.store') }}"
             class="bg-white shadow-xl rounded-2xl p-6 space-y-7 border border-gray-100">
             @csrf
-            {{-- 🔒 Campo oculto para la mesa seleccionada (¡dentro del form!) --}}
+            {{--Campo oculto para la mesa seleccionada--}}
             <input type="hidden" name="table_id" x-model="selectedTable">
 
-            {{-- Paso 1: Datos de la reserva --}}
+            {{--Datos de la reserva --}}
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-2">
                 {{-- Fecha --}}
                 <div>
@@ -143,40 +143,65 @@
             </div>
 
             {{-- Pedido anticipado de platos --}}
-            <div class="mb-4">
-                <p class="font-semibold text-teal-600 mb-2 text-lg flex items-center gap-1">
-                    <svg class="w-5 h-5 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path d="M3 5h18M6 3v2m12-2v2M4 21V7h16v14a2 2 0 01-2 2H6a2 2 0 01-2-2z" stroke-width="2" />
-                    </svg>
-                    ¿Pedir algo por adelantado?
-                </p>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    @foreach ($dishes as $d)
-                        <div
-                            class="flex items-center mb-2 bg-white rounded-xl shadow px-3 py-2 hover:shadow-lg transition-all border border-gray-100">
-                            <img src="{{ asset('images/' . $d->image) }}" alt="{{ $d->name }}"
-                                class="w-16 h-16 object-cover rounded-full mr-3 border border-gray-200 shadow-sm" />
-                            {{-- checkbox para incluir en pedido anticipado --}}
-                            <input type="checkbox" name="dishes[]" value="{{ $d->id }}" x-model="picked"
-                                class="mr-2 form-checkbox text-teal-600 focus:ring-teal-500 transition">
-                            <span class="mr-auto font-medium text-gray-800">{{ $d->name }}</span>
-                            <span class="text-sm text-gray-500 ml-2">€{{ number_format($d->price, 2) }}</span>
-                            @auth
-                                {{-- ❤️ Favorito AJAX (sin formulario anidado) --}}
-                                <button type="button" @click="toggleFav({{ $d->id }})"
-                                    class="text-2xl ml-2 focus:outline-none transition"
-                                    :class="isFav({{ $d->id }}) ? 'text-red-500' : 'text-gray-400 hover:text-red-500'"
-                                    :title="isFav({{ $d->id }}) ? 'Quitar de favoritos' : 'Añadir a favoritos'">
-                                    ♥
-                                </button>
-                            @endauth
-                            <input type="number" min="1" value="1" name="qty_{{ $d->id }}"
-                                x-show="picked.includes({{ $d->id }})"
-                                class="w-16 border border-gray-300 rounded px-1 ml-2 transition" title="Cantidad">
-                        </div>
-                    @endforeach
-                </div>
+            {{-- Pedido anticipado de platos --}}
+<div class="mb-4">
+    <p class="font-semibold text-teal-600 mb-2 text-lg flex items-center gap-1">
+        <svg class="w-5 h-5 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path d="M3 5h18M6 3v2m12-2v2M4 21V7h16v14a2 2 0 01-2 2H6a2 2 0 01-2-2z" stroke-width="2" />
+        </svg>
+        ¿Pedir algo por adelantado?
+    </p>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    @foreach ($dishes as $d)
+<div class="relative mb-5 p-5 rounded-2xl border border-gray-100 shadow group bg-white transition-all hover:shadow-xl flex flex-col items-center min-h-[160px]">
+
+    {{-- Corazón arriba a la derecha --}}
+    @auth
+        <button type="button"
+            @click="toggleFav({{ $d->id }})"
+            class="absolute top-3 right-4 text-2xl focus:outline-none transition-all duration-300 z-10"
+            :class="isFav({{ $d->id }}) ? 'text-red-500 scale-125 animate-pulse' : 'text-gray-300 hover:text-red-400 hover:scale-125'"
+            :title="isFav({{ $d->id }}) ? 'Quitar de favoritos' : 'Añadir a favoritos'">
+            ♥
+        </button>
+    @endauth
+
+    <div class="flex flex-col items-center w-full">
+        <img src="{{ asset('images/' . $d->image) }}" alt="{{ $d->name }}"
+            class="w-16 h-16 object-cover rounded-full border-2 border-orange-100 shadow mb-2">
+        <div class="flex flex-col items-center w-full gap-1">
+            <span class="font-semibold text-gray-800 text-base">{{ $d->name }}</span>
+            <span class="text-sm text-gray-500 mb-1">€{{ number_format($d->price, 2) }}</span>
+            <div class="flex items-center gap-2 w-full justify-center">
+                <input type="checkbox"
+                    name="dishes[]"
+                    value="{{ $d->id }}"
+                    x-model="picked"
+                    :id="'dish-' + {{ $d->id }}"
+                    class="h-5 w-5 text-orange-500 rounded-lg border-gray-300 cursor-pointer accent-orange-500">
+                <label :for="'dish-' + {{ $d->id }}" class="text-sm text-gray-700 cursor-pointer">
+                    Seleccionar
+                </label>
+                <!-- Input de cantidad numérico bien encajado y tamaño fijo -->
+                <input
+                    type="number"
+                    :name="'qty_' + {{ $d->id }}"
+                    min="1"
+                    max="99"
+                    x-model="qtys[{{ $d->id }}]"
+                    class="w-14 text-center border-2 border-orange-200 rounded-lg px-1 py-1 bg-white text-base font-bold focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
+                    style="margin-left: 12px"
+                >
             </div>
+        </div>
+    </div>
+</div>
+@endforeach
+
+
+    </div>
+</div>
+
 
             @error('table_id')
                 <p class="text-red-600 text-sm mb-4">* Debes seleccionar una mesa antes de confirmar la reserva.</p>
@@ -196,71 +221,77 @@
 
     {{-- Alpine component --}}
     <script>
-        function reserva() {
-            return {
-                date: '{{ $preDate }}',
-                time: '{{ $preTime }}',
-                num_people: '{{ $nump }}',
-                selectedTable: Number('{{ old('table_id', request('table_id', $selectedTable ?? 0)) }}') || null,
-                busy: [],
-                picked: [],
-                favorites: @json(Auth::check() ? Auth::user()->favorites->pluck('id') : []),
-                recs: @json($recommendations ?? []),
-                ocupada(id) {
-                    return this.busy.includes(id);
-                },
-                isFav(id) {
-                    return this.favorites.includes(id);
-                },
-                toggleFav(id) {
-                    fetch(`/favoritos/${id}`, {
-                        method: 'POST',
-                        headers: {
-                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                            'Content-Type': 'application/x-www-form-urlencoded'
-                        },
-                        body: new URLSearchParams({
-                            date: this.date,
-                            time: this.time,
-                            num_people: this.num_people,
-                            table_id: this.selectedTable
-                        })
-                    }).then(() => {
-                        if (this.isFav(id)) {
-                            this.favorites = this.favorites.filter(f => f !== id);
-                        } else {
-                            this.favorites.push(id);
-                        }
-                    });
-                },
-                fetchBusy() {
-                    if (this.date && this.time && this.num_people) {
-                        fetch(
-                                `{{ route('reservations.busy') }}?date=${this.date}&time=${this.time}&num_people=${this.num_people}`
-                                )
-                            .then(r => r.json())
-                            .then(data => {
-                                this.busy = data;
-                                                console.log('Mesas ocupadas para', this.date, this.time, ':', this.busy);
+function reserva() {
+    return {
+        date: '{{ $preDate }}',
+        time: '{{ $preTime }}',
+        num_people: '{{ $nump }}',
+        selectedTable: Number('{{ old('table_id', request('table_id', $selectedTable ?? 0)) }}') || null,
+        busy: [],
+        picked: [], // IDs platos seleccionados
+        qtys: {
+            @foreach ($dishes as $d)
+                {{ $d->id }}: 1,
+            @endforeach
+        },
+        favorites: @json(Auth::check() ? Auth::user()->favorites->pluck('id') : []),
+        recs: @json($recommendations ?? []),
 
-                                if (this.selectedTable && this.busy.includes(this.selectedTable))
-                                    this.selectedTable = null;
-                            });
-                    }
-                },
-                init() {
-                    if (this.selectedTable) this.selectedTable = Number(this.selectedTable);
-                    this.$watch('date', () => this.fetchBusy());
-                    this.$watch('time', () => this.fetchBusy());
-                    this.$watch('num_people', () => this.fetchBusy());
-                    this.fetchBusy();
+        ocupada(id) {
+            return this.busy.includes(id);
+        },
+
+        isFav(id) {
+            return this.favorites.includes(id);
+        },
+
+        toggleFav(id) {
+            fetch(`/favoritos/${id}`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
                 }
-            }
-        }
+            }).then(() => {
+                if (this.isFav(id)) {
+                    this.favorites = this.favorites.filter(f => f !== id);
+                } else {
+                    this.favorites.push(id);
+                }
+                this.favorites = [...this.favorites];
+            });
+        },
 
+        fetchBusy() {
+            if (this.date && this.time && this.num_people) {
+                fetch(
+                    `{{ route('reservations.busy') }}?date=${this.date}&time=${this.time}&num_people=${this.num_people}`
+                )
+                .then(r => r.json())
+                .then(data => {
+                    this.busy = data;
+                    if (this.selectedTable && this.busy.includes(this.selectedTable))
+                        this.selectedTable = null;
+                });
+            }
+        },
+
+        init() {
+            @foreach ($dishes as $d)
+                this.qtys[{{ $d->id }}] = 1;
+            @endforeach
+
+            if (this.selectedTable) this.selectedTable = Number(this.selectedTable);
+
+            this.$watch('date', () => this.fetchBusy());
+            this.$watch('time', () => this.fetchBusy());
+            this.$watch('num_people', () => this.fetchBusy());
+            this.fetchBusy();
+
+            // Si desmarcas un plato, cantidad sigue igual, no hace falta resetear nada.
+        }
+    }
+}
 
 
     </script>
-
-
 @endsection
