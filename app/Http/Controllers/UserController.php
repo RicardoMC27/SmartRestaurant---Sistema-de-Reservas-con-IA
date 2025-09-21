@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Reservation;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
-use Illuminate\Http\Request; // Pon esto arriba, si no está
+use Illuminate\Http\Request;
 
 
 class UserController extends Controller
@@ -13,7 +13,7 @@ class UserController extends Controller
     /**Panel Mi cuenta  lista de reservas del usuario*/
     public function dashboard(Request $request)
     {
-        // Actualiza estados como ya tienes
+        // Actualiza estados como ya tengo
     \App\Models\Reservation::updateStatusesForUser(Auth::id());
 
     // recoge el filtro enviado por GET, por defecto "all"

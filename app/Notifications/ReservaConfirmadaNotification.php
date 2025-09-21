@@ -26,7 +26,6 @@ class ReservaConfirmadaNotification extends Notification
     {
         return ['mail'];
     }
-
     /*  contenido del e-mail  */
     public function toMail($notifiable): MailMessage
     {

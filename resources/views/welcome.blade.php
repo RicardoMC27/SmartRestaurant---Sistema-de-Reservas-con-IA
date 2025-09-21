@@ -62,23 +62,7 @@
             </div>
         </div>
 
-        {{-- Modal Alpine.js- --}}
-        <div x-show="showModal" style="background: rgba(0,0,0,0.6)"
-            class="fixed inset-0 flex items-center justify-center z-50" x-transition>
-            <div class="bg-white rounded-xl shadow-lg p-6 max-w-md w-full relative" @click.away="showModal = false"
-                x-show="selectedDish">
-                <button class="absolute top-3 right-3 text-gray-400 hover:text-gray-700" @click="showModal = false">
-                    ✕
-                </button>
-                <img :src="'/images/' + selectedDish.image" :alt="selectedDish.name"
-                    class="w-full h-48 object-cover rounded mb-4 border" />
-                <h2 class="text-2xl font-bold mb-2 text-teal-700" x-text="selectedDish.name"></h2>
-                <p class="text-gray-600 mb-3" x-text="selectedDish.description"></p>
-                <span class="block font-bold text-orange-500 text-lg mb-1">€<span x-text="selectedDish.price"></span></span>
-                {{-- <div class="text-sm text-gray-400 mt-2">ID Plato: <span x-text="selectedDish.id"></span></div> --}}
-            </div>
-        </div>
-    </section>
+        w
 
 
     @if (!empty($aiInfo))

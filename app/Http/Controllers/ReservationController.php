@@ -34,7 +34,6 @@ class ReservationController extends Controller
                 ? $topDishes->pluck('name')->take(2)->implode(', ')
                 : '';
         }
-
         return view('reservations.create', compact('tables', 'dishes', 'preDate', 'preTime', 'nump', 'recommendations', 'selectedTable'));
     }
 
@@ -131,7 +130,7 @@ class ReservationController extends Controller
     {
         abort_if($reservation->user_id !== Auth::id(), 403);
 
-        $data = $request->validate([
+        $data = $request->validate(rules: [
             'rating'  => 'required|integer|min:1|max:5',
             'comment' => 'nullable|string|max:255',
         ]);

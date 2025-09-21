@@ -171,7 +171,6 @@
                                     class="w-16 h-16 object-cover rounded-full border-2 border-orange-100 shadow mb-2">
                                 <div class="flex flex-col items-center w-full gap-1">
                                     <span class="font-semibold text-gray-800 text-base">{{ $d->name }}</span>
-                                    <span class="font-semibold text-gray-800 text-base">{{ $d->name }}</span>
                                     <span x-ref="dish{{ $d->id }}" class="hidden">{{ $d->name }}</span>
                                     <span x-ref="price{{ $d->id }}" class="hidden">{{ $d->price }}</span>
 
@@ -184,7 +183,6 @@
                                             class="text-sm text-gray-700 cursor-pointer">
                                             Seleccionar
                                         </label>
-                                        <!-- Input de cantidad numérico bien encajado y tamaño fijo -->
                                         <input type="number" :name="'qty_' + {{ $d->id }}" min="1"
                                             max="99" x-model="qtys[{{ $d->id }}]"
                                             class="w-14 text-center border-2 border-orange-200 rounded-lg px-1 py-1 bg-white text-base font-bold focus:ring-2 focus:ring-orange-400 focus:border-orange-400 transition"
@@ -194,8 +192,6 @@
                             </div>
                         </div>
                     @endforeach
-
-
                 </div>
             </div>
 
@@ -332,7 +328,6 @@
                     this.$watch('num_people', () => this.fetchBusy());
                     this.fetchBusy();
 
-                    // Si desmarcas un plato, cantidad sigue igual, no hace falta resetear nada.
                 }
             }
         }

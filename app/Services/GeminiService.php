@@ -16,7 +16,7 @@ class GeminiService
         //URL base de la API
         $this->http = new Client([
             'base_uri' => 'https://generativelanguage.googleapis.com/v1beta/',
-            'timeout'  => 15,                 // segundos
+            'timeout'  => 15,
         ]);
     }
 

@@ -35,7 +35,6 @@
           <i class="fa-solid fa-utensils text-orange-400"></i> SmartRestaurant
       </a>
 
-      <!-- Botón hamburguesa -->
       <button @click="open=!open" class="sm:hidden text-gray-600 focus:outline-none transition-transform duration-300"
         :class="{ 'rotate-90': open }"
         aria-label="Abrir menú">

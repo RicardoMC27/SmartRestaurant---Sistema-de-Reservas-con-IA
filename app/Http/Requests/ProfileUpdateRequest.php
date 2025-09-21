@@ -20,11 +20,16 @@ class ProfileUpdateRequest extends FormRequest
             'email' => [
                 'required',
                 'string',
-                'lowercase',
                 'email',
                 'max:255',
+                function ($attribute, $value, $fail) {
+                    if ($value !== strtolower($value)) {
+                        $fail('El correo electrónico debe estar en minúsculas.');
+                    }
+                },
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
+
         ];
     }
 }

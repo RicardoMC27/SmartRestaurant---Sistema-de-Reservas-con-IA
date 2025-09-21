@@ -8,9 +8,7 @@ use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    /**
-     * Seed the application's database.
-     */
+
 public function run(): void
 {
     // Mesas, platos, etc.
@@ -20,7 +18,6 @@ public function run(): void
     ]);
 
     /*   Usuarios de arranque */
-
     \App\Models\User::updateOrCreate(
         ['email' => 'user@example.com'],
         [
@@ -28,6 +25,7 @@ public function run(): void
             'password' => bcrypt('user123')
         ]
     );
+
     \App\Models\User::updateOrCreate(
         ['email' => 'ricardo@gmail.com'],
         [
